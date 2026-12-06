@@ -97,6 +97,11 @@ public abstract class BaseLoginActivity extends MultiLanguageActivity implements
 
     @Override
     public void onDestroy() {
+        ProgressDialog dialog = progressDialog;
+        progressDialog = null;
+        if (dialog != null && dialog.isShowing()) {
+            dialog.dismiss();
+        }
         super.onDestroy();
         mLoginPresenter.onDestroy(isChangingConfigurations());
     }
@@ -177,6 +182,9 @@ public abstract class BaseLoginActivity extends MultiLanguageActivity implements
     }
 
     public void showProgress(final boolean show) {
+        if (progressDialog == null || (show && isFinishing())) {
+            return;
+        }
         if (show) {
             progressDialog.show();
         } else {
@@ -251,7 +259,9 @@ public abstract class BaseLoginActivity extends MultiLanguageActivity implements
 
     @Override
     public void updateProgressMessage(String message) {
-        progressDialog.setTitle(message);
+        if (progressDialog != null) {
+            progressDialog.setTitle(message);
+        }
     }
 
     protected void renderBuildInfo() {
