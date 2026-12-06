@@ -127,7 +127,11 @@ public abstract class BaseLoginInteractor implements BaseLoginContract.Interacto
                 tryRemoteLogin(userName, password, new Listener<LoginResponse>() {
 
                     public void onEvent(LoginResponse loginResponse) {
-                        getLoginView().enableLoginButton(true);
+                        BaseLoginContract.View loginView = mLoginPresenter == null ? null : getLoginView();
+                        if (loginView == null) {
+                            return;
+                        }
+                        loginView.enableLoginButton(true);
                         if (loginResponse == LoginResponse.SUCCESS) {
                             String username=loginResponse.payload()!=null && loginResponse.payload().user != null && StringUtils.isNotBlank(loginResponse.payload().user.getUsername())
                                     ? loginResponse.payload().user.getUsername() : userName;
