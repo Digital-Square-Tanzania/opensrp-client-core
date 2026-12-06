@@ -3,6 +3,7 @@ package org.smartregister;
 import android.content.Intent;
 import android.text.TextUtils;
 
+import org.apache.commons.lang3.StringUtils;
 import org.smartregister.authorizer.P2PSyncAuthorizationService;
 import org.smartregister.p2p.P2PLibrary;
 import org.smartregister.pathevaluator.PathEvaluatorLibrary;
@@ -91,6 +92,10 @@ public class CoreLibrary {
 
             if (!TextUtils.isEmpty(p2pUsername)) {
                 String teamId = allSharedPreferences.fetchDefaultTeamId(p2pUsername);
+                // The team ID is the passphrase for the existing encrypted P2P database.
+                if (StringUtils.isBlank(teamId)) {
+                    return;
+                }
 
                 if (p2POptions.getAuthorizationService() == null) {
                     p2POptions.setAuthorizationService(new P2PSyncAuthorizationService(teamId));
